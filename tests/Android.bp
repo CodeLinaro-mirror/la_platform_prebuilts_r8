@@ -92,3 +92,24 @@ java_test_host {
         ":r8retrace-run-retrace",
     ],
 }
+
+// Checks that synthetics in preopt profiles get properly rewritten when either:
+//  * The synthetic is already minimized in the profile, or
+//  * The synthetic is *not* minimized in the profile, but is minimized by R8
+sh_test_host {
+    name: "r8-check-synthetic-lambda-profiles",
+    src: "check_synthetic_lambda.sh",
+    filename: "check_synthetic_lambda.sh",
+    test_config: "check_synthetic_lambda.xml",
+    device_common_data: [
+        ":SyntheticLambdaSample",
+        ":SyntheticLambdaSample{.dexpreopt_prof}",
+        ":SyntheticLambdaSampleMinimizedProfile",
+        ":SyntheticLambdaSampleMinimizedProfile{.dexpreopt_prof}",
+    ],
+    data_bins: ["profman"],
+    test_suites: ["general-tests"],
+    test_options: {
+        unit_test: true,
+    },
+}
