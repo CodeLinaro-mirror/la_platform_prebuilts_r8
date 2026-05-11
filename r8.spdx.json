@@ -2,7 +2,7 @@
   "SPDXID" : "SPDXRef-DOCUMENT",
   "spdxVersion" : "SPDX-2.3",
   "creationInfo" : {
-    "created" : "2026-05-01T08:28:56Z",
+    "created" : "2026-05-11T10:12:15Z",
     "creators" : [ "Tool: spdx-gradle-plugin", "Organization: Google LLC" ]
   },
   "name" : "R8 Compiler Suite",
@@ -18,7 +18,7 @@
     "name" : "Apache License, Version 2.0",
     "seeAlsos" : [ "http://www.apache.org/licenses/LICENSE-2.0.html" ]
   } ],
-  "documentNamespace" : "https://spdx.google/25e98f63-65bc-58db-8f11-14c29656a43e",
+  "documentNamespace" : "https://spdx.google/7011e63f-483b-54e4-bcd7-4d08daa66ef9",
   "packages" : [ {
     "SPDXID" : "SPDXRef-gnrtd0",
     "copyrightText" : "NOASSERTION",
@@ -29,9 +29,9 @@
     "licenseDeclared" : "NOASSERTION",
     "licenseInfoFromFiles" : [ ],
     "name" : "dist",
-    "sourceInfo" : "git+https://r8.googlesource.com/r8/@6209f1827da2dafd2dacc01651ebce5021a4ea86#dist[:dist]",
+    "sourceInfo" : "git+https://r8.googlesource.com/r8/@f9347ca5db562eb54502ce18ffb99328e152eda2#dist[:dist]",
     "supplier" : "Organization: Google LLC",
-    "versionInfo" : "9.3.3-dev"
+    "versionInfo" : "9.3.6-dev"
   }, {
     "SPDXID" : "SPDXRef-gnrtd1",
     "checksums" : [ {
@@ -657,25 +657,25 @@
     "SPDXID" : "SPDXRef-gnrtd28",
     "checksums" : [ {
       "algorithm" : "SHA256",
-      "checksumValue" : "f31cc53f105a7e48c093683bbd5437561d1233920513774b470805641bedbc09"
+      "checksumValue" : "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd"
     }, {
       "algorithm" : "SHA1",
-      "checksumValue" : "618b539767b4899b4660a83006e052b63f1db551"
+      "checksumValue" : "fa374a986e128314c3db00a20aae55f72a258511"
     } ],
     "copyrightText" : "NOASSERTION",
-    "downloadLocation" : "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.0.21/kotlin-stdlib-2.0.21.jar",
+    "downloadLocation" : "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.2.21/kotlin-stdlib-2.2.21.jar",
     "externalRefs" : [ {
       "referenceCategory" : "PACKAGE-MANAGER",
-      "referenceLocator" : "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.0.21?repository_url=repo1.maven.org%2Fmaven2",
+      "referenceLocator" : "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.2.21?repository_url=repo1.maven.org%2Fmaven2",
       "referenceType" : "purl"
     } ],
     "filesAnalyzed" : false,
     "licenseConcluded" : "NOASSERTION",
     "licenseDeclared" : "Apache-2.0",
     "licenseInfoFromFiles" : [ ],
-    "name" : "org.jetbrains.kotlin:kotlin-stdlib:2.0.21",
+    "name" : "org.jetbrains.kotlin:kotlin-stdlib:2.2.21",
     "supplier" : "Organization: JetBrains",
-    "versionInfo" : "2.0.21"
+    "versionInfo" : "2.2.21"
   }, {
     "SPDXID" : "SPDXRef-gnrtd29",
     "checksums" : [ {
