@@ -57,6 +57,13 @@ public class R8Wrapper {
         }
       };
 
+  // R8 defaults to using just `$` as the minimized synthetic separator. However, this can
+  // alias non-R8 synthetic ordinals prefixed with `$`. To preserve the ordinal sequences of
+  // existing profiles generated with verbose synthetic names, preserve the `$$` separator.
+  // NOTE: This should be kept in sync with any related references in the `/art/` repo.
+  // Unfortunately `IfChange` lint rules don't support cross project references.
+  private static final String MINIMIZED_SYNTHETIC_SEPARATOR = "$$";
+
   private static List<ParseFlagInfo> getAdditionalFlagsInfo() {
     return Arrays.asList(
         new WrapperFlag("--deps-file <file>", "Write input dependencies to <file>."),
@@ -76,7 +83,10 @@ public class R8Wrapper {
             "Path to file containing name of classes that should not be compiled using R8."),
         new WrapperFlag(
             "--include <file>",
-            "Path to file containing name of classes that should be compiled using R8."));
+            "Path to file containing name of classes that should be compiled using R8."),
+        new WrapperFlag(
+            "--verbose-synthetic-names",
+            "Enable verbose synthetic names that use the `$$ExternalSynthetic` marker."));
   }
 
   private static String getUsageMessage() {
@@ -107,17 +117,17 @@ public class R8Wrapper {
     System.setProperty("com.android.tools.r8.disableEnqueuerDeferredTracing", "1");
     // Disable class merging across different files to improve attribution. See b/242881914.
     System.setProperty("com.android.tools.r8.enableSameFilePolicy", "1");
-    // Enable experimental -whyareyounotinlining config to aid debugging. See b/277389461.
-    System.setProperty("com.android.tools.r8.experimental.enablewhyareyounotinlining", "1");
-    // Allow use of -convertchecknotnull optimization. See b/280633711.
-    System.setProperty("com.android.tools.r8.experimental.enableconvertchecknotnull", "1");
     // Allow conditional keep rule application against library references. See b/386409781.
     System.setProperty("com.android.tools.r8.applyIfRulesToLibrary", "1");
     // Do not keep runtime invisible annotations with @KeepForApi. See b/399021897.
     System.setProperty("com.android.tools.r8.keepanno.unkeepInvisibleAnnotationsInKeepForApi", "1");
     // Apply keep naming rules to R8-generated synthetics. See b/422530029.
     System.setProperty("com.android.tools.r8.synthesis.restrictrenaming", "1");
-
+    // Trace enum serialization, reducing need for global Enum.values() keep rules. See b/379313375.
+    System.setProperty("com.android.tools.r8.experimentalTraceAndroidEnumSerialization", "1");
+    // Exclude superclasses of excluded classes in R8 partial.
+    // TODO(b/418131194): Remove flag when stable.
+    System.setProperty("com.android.tools.r8.partial.excludeSuperclassesOfExcludedClasses", "1");
     R8Wrapper wrapper = new R8Wrapper();
     String[] remainingArgs = wrapper.parseWrapperArguments(args);
     if (!wrapper.useCompatPg && !wrapper.noImplicitDefaultInit) {
@@ -138,7 +148,7 @@ public class R8Wrapper {
       return;
     }
     wrapper.applyWrapperArguments(builder);
-    applyCommonCompilerArguments(builder);
+    applyCommonCompilerArguments(builder, wrapper.verboseSyntheticNames);
     builder.setEnableExperimentalKeepAnnotations(true);
     R8.run(builder.build());
   }
@@ -158,6 +168,7 @@ public class R8Wrapper {
   private boolean noImplicitDefaultInit = false;
   private boolean protectApiSurface = false;
   private boolean storeStoreFenceConstructorInlining = false;
+  private boolean verboseSyntheticNames = false;
   private final List<String> excludeClasses = new ArrayList<>();
   private final List<String> includeClasses = new ArrayList<>();
 
@@ -293,6 +304,11 @@ public class R8Wrapper {
             storeStoreFenceConstructorInlining = true;
             break;
           }
+        case "--verbose-synthetic-names":
+          {
+            verboseSyntheticNames = true;
+            break;
+          }
         default:
           {
             remainingArgs.add(arg);
@@ -304,6 +320,11 @@ public class R8Wrapper {
   }
 
   private void applyWrapperArguments(R8Command.Builder builder) {
+    builder
+        .setEnableVerboseSyntheticNames(verboseSyntheticNames)
+        .setProguardCompatibility(useCompatPg)
+        .addProguardConfiguration(List.of("-dontrepackage"), CLI_ORIGIN)
+        .setProtectApiSurface(protectApiSurface);
     diagnosticsHandler.setPrintInfoDiagnostics(printInfoDiagnostics);
     // Surface duplicate type warnings for optimized targets where duplicates are more dangerous.
     // TODO(b/222468116): Bump the level to ERROR for all optimized targets after resolving current
@@ -358,22 +379,23 @@ public class R8Wrapper {
     if (!pgRules.isEmpty()) {
       builder.addProguardConfiguration(pgRules, CLI_ORIGIN);
     }
-    if (protectApiSurface) {
-      builder.setProtectApiSurface(true);
-    }
-    if (useCompatPg) {
-      builder.setProguardCompatibility(useCompatPg);
-    }
-    if (storeStoreFenceConstructorInlining) {
-      System.setProperty("com.android.tools.r8.enableConstructorInliningWithFinalFields", "1");
+    if (!storeStoreFenceConstructorInlining) {
+      System.setProperty("com.android.tools.r8.enableConstructorInliningWithFinalFields", "0");
     }
   }
 
   /** Utility method to apply platform specific settings to both D8 and R8. */
-  public static void applyCommonCompilerArguments(BaseCompilerCommand.Builder<?, ?> builder) {
+  public static void applyCommonCompilerArguments(
+      BaseCompilerCommand.Builder<?, ?> builder, boolean verboseSyntheticNames) {
+    // Enable throw block outlining.
+    System.setProperty("com.android.tools.r8.outliner.enable", "1");
     // TODO(b/232073181): Remove this once platform flag is the default.
     if (!builder.getAndroidPlatformBuild()) {
       System.setProperty("com.android.tools.r8.disableApiModeling", "1");
+    }
+    if (!verboseSyntheticNames) {
+      System.setProperty(
+          "com.android.tools.r8.synthesis.syntheticseparator", MINIMIZED_SYNTHETIC_SEPARATOR);
     }
   }
 

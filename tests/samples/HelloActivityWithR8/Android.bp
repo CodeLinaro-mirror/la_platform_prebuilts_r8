@@ -29,7 +29,6 @@ android_app {
         shrink: true,
         optimize: true,
         obfuscate: true,
-        proguard_compatibility: false,
         proguard_flags_files: ["proguard.config"]
     }
 }
