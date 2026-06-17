@@ -128,6 +128,9 @@ public class R8Wrapper {
     // Exclude superclasses of excluded classes in R8 partial.
     // TODO(b/418131194): Remove flag when stable.
     System.setProperty("com.android.tools.r8.partial.excludeSuperclassesOfExcludedClasses", "1");
+    // Enable throw block outlining.
+    // TODO(b/521431361): Also enable this for D8 after resolving BCP shadowing issues.
+    System.setProperty("com.android.tools.r8.outliner.enable", "1");
     R8Wrapper wrapper = new R8Wrapper();
     String[] remainingArgs = wrapper.parseWrapperArguments(args);
     if (!wrapper.useCompatPg && !wrapper.noImplicitDefaultInit) {
@@ -387,8 +390,6 @@ public class R8Wrapper {
   /** Utility method to apply platform specific settings to both D8 and R8. */
   public static void applyCommonCompilerArguments(
       BaseCompilerCommand.Builder<?, ?> builder, boolean verboseSyntheticNames) {
-    // Enable throw block outlining.
-    System.setProperty("com.android.tools.r8.outliner.enable", "1");
     // TODO(b/232073181): Remove this once platform flag is the default.
     if (!builder.getAndroidPlatformBuild()) {
       System.setProperty("com.android.tools.r8.disableApiModeling", "1");
