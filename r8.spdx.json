@@ -2,7 +2,7 @@
   "SPDXID" : "SPDXRef-DOCUMENT",
   "spdxVersion" : "SPDX-2.3",
   "creationInfo" : {
-    "created" : "2026-08-05T00:20:19Z",
+    "created" : "2026-08-06T18:35:41Z",
     "creators" : [ "Tool: spdx-gradle-plugin", "Organization: Google LLC" ]
   },
   "name" : "R8 Compiler Suite",
@@ -18,7 +18,7 @@
     "name" : "Apache License, Version 2.0",
     "seeAlsos" : [ "http://www.apache.org/licenses/LICENSE-2.0.html" ]
   } ],
-  "documentNamespace" : "https://spdx.google/64c982b0-d9e7-5ba0-9e05-51564d1765bc",
+  "documentNamespace" : "https://spdx.google/c0b51d65-6de2-5b78-b374-772f22a65870",
   "packages" : [ {
     "SPDXID" : "SPDXRef-gnrtd0",
     "copyrightText" : "NOASSERTION",
@@ -29,9 +29,9 @@
     "licenseDeclared" : "NOASSERTION",
     "licenseInfoFromFiles" : [ ],
     "name" : "dist",
-    "sourceInfo" : "git+https://r8.googlesource.com/r8/@a12d079c8f9b283316a9c602578136477d9c00b6#dist[:dist]",
+    "sourceInfo" : "git+https://r8.googlesource.com/r8/@0bdcb9a385230ce8f8a5acf0b69023dab7636045#dist[:dist]",
     "supplier" : "Organization: Google LLC",
-    "versionInfo" : "9.4.12-dev"
+    "versionInfo" : "9.5.1-dev"
   }, {
     "SPDXID" : "SPDXRef-gnrtd1",
     "checksums" : [ {
